@@ -31,6 +31,9 @@ struct TimerView: View {
     @State private var lastState: TimerState?
     /// "Can we check in?" (update 53): once, over the first running session.
     @State private var showNotifyAsk = false
+    /// How far the running timer has been pulled down. Letting go far enough (or with a flick) minimises it,
+    /// exactly like the chevron; otherwise it springs back. The session keeps running either way.
+    @State private var pull: CGFloat = 0
 
     init(craft: Craft, baseTotal: Double) {
         self.craft = craft
@@ -63,6 +66,8 @@ struct TimerView: View {
                 LGColor.night.ignoresSafeArea()
             }
         }
+        .offset(y: pull)
+        .simultaneousGesture(pullDown, including: canPull ? .all : .subviews)
         .onChange(of: store.state, initial: true) { _, new in if let new { lastState = new } }
         .preferredColorScheme(.dark)
         .onChange(of: savedAt) { _, new in
@@ -129,6 +134,27 @@ struct TimerView: View {
             UIApplication.shared.isIdleTimerDisabled = false
             #endif
         }
+    }
+
+    /// Only the running timer slides: not while Finish is open or the Saved moment is playing.
+    private var canPull: Bool { store.state != nil && savedAt == nil && !showFinish && !showNotifyAsk }
+
+    private var pullDown: some Gesture {
+        DragGesture(minimumDistance: 12)
+            .onChanged { value in
+                guard canPull else { return }
+                // Follows the finger downwards; pulling up just resists a little.
+                let y = value.translation.height
+                pull = y > 0 ? y : y / 6
+            }
+            .onEnded { value in
+                guard canPull else { pull = 0; return }
+                if value.translation.height > 140 || value.predictedEndTranslation.height > 380 {
+                    dismiss()
+                } else {
+                    withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .spring(response: 0.35, dampingFraction: 0.8)) { pull = 0 }
+                }
+            }
     }
 
     private func openFinishFromActivity() {
@@ -424,6 +450,11 @@ private struct RunningScene: View {
         let bar = TimerSunrise.bar(doneSaved: plan.doneSaved, running: StretchSource.startedToday(state) ? elapsed : 0, target: plan.target)
         let note = TimerSunrise.note(paused: paused, covered: stretch.isCovered, secondsToNextRay: sun.secondsToNextRay)
         return ZStack(alignment: .top) {
+            // The grab handle: the timer slides down to minimise.
+            Capsule().fill(palette.ink.opacity(0.35))
+                .frame(width: 36, height: 5)
+                .padding(.top, max(safe.top - 6, 6))
+                .accessibilityHidden(true)
             HStack {
                 Button(action: onMinimise) {
                     Image(systemName: "chevron.down").lgIcon(20, weight: .semibold)

@@ -232,6 +232,8 @@ struct HomeView: View {
             // Read live rather than from state, so the timer never starts from a stale total.
             TimerView(craft: craft, baseTotal: summary(now: Date()).total)
                 .allowsRotation()
+                // Clear, so Home shows behind the timer while it is pulled down.
+                .presentationBackground(.clear)
         }
         .onChange(of: timer.finishRequested) { _, requested in
             if requested { openTimer(total: s.total) }
@@ -1012,7 +1014,7 @@ struct HomeView: View {
                 if hasBar {
                     SidebarTitleBar(title: barTitle, startTitle: startTitle(at: f.now),
                                     onAddHours: { sheet = .addHours },
-                                    onStart: { openTimer(total: summary(now: Date()).total) })
+                                    onStart: { openTimer(total: summary(now: Date()).total, resuming: true) })
                 }
                 Group {
                     switch current {
@@ -1734,9 +1736,13 @@ struct HomeView: View {
     private static var usedUITestRoute = false
     #endif
 
-    private func openTimer(total: Double) {
+    /// `resuming`: the Begin / Resume button was pressed, so a paused session carries on as the timer opens.
+    private func openTimer(total: Double, resuming: Bool = false) {
         totalBeforeTimer = total
         if !timer.isActive { timer.start(craft: craft) }
+        if resuming, let state = timer.state, state.craftId == craft.id, state.isPaused(at: Date()) {
+            timer.resume()
+        }
         showTimer = true
     }
 
@@ -1808,7 +1814,7 @@ struct HomeView: View {
 
     private var startButton: some View {
         TimelineView(.periodic(from: .now, by: 1)) { timeline in
-            Button(startTitle(at: timeline.date)) { openTimer(total: summary(now: Date()).total) }
+            Button(startTitle(at: timeline.date)) { openTimer(total: summary(now: Date()).total, resuming: true) }
                 .buttonStyle(.lg(.primary))
         }
     }
