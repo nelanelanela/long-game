@@ -91,6 +91,16 @@ enum DemoData {
                 context.insert(Session(craftId: craft.id, start: start, durationSec: 45 * 60, source: .timer))
             }
         }
+        // Every milestone the sample total has already passed counts as seen. The total grows with the calendar
+        // (this year's estimate and the last 119 days), so without this a celebration would appear over whatever a
+        // test opened the day it crosses the next one (2,500 h in late November 2026). The milestone screen
+        // (`-uitest.screen milestone`) starts its own celebration.
+        let records = ((try? context.fetch(FetchDescriptor<Session>())) ?? []).map(\.record)
+        let estimates = ((try? context.fetch(FetchDescriptor<YearEstimate>())) ?? []).map(\.rate)
+        let total = ProgressSummary.make(estimates: estimates, sessions: records, onboardingDate: craft.createdAt,
+                                         weekStart: settings.weekStart, now: now, target: settings.currentTarget).total
+        settings.milestonesSeen = Milestones.all.filter { Double($0) <= total }
+        settings.thousandsAdopted = true
         try? context.save()
     }
 

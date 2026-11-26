@@ -1623,7 +1623,7 @@ struct HomeView: View {
         // Never while a sheet or the timer is up: iOS's "You have changed the icon" alert must land over Home.
         // Each of them calls this again once it has fully closed.
         guard let settings = settingsRows.first, !timer.isActive, sheet == nil, editingSession == nil, catchUpGap == nil, !showTimer,
-              !showSettings else { return }
+              !showSettings, !AppIconManager.changing else { return }
         let due = !Milestones.newlyCrossed(total: total, seen: settings.milestonesSeen)
             .filter { $0 >= IconPlan.heldBelow }.isEmpty
         // The stored stage counts only if it matches the icon really on screen (it can be stale, for example after

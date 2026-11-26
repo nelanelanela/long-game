@@ -105,9 +105,12 @@ enum KnownFalseAlarms {
         //    words measure 5:1 or more.
         //    Then and now (update 48) too: its Share and Choose other photos are pinned the same way. Since update 53
         //    step 2 scrolls under its button at the largest sizes too (the setup scene sits above the year).
+        //    Words only partly under the fade count too: Home's fade starts 40 pt above Begin (12 pt of padding and a
+        //    28 pt gradient), and on the iPhone 17 Today's last session time ("12:00 – 14:00", 697–714 pt) runs into
+        //    it while Begin sits at 720 pt. Scrolled up it is navy on white.
         let pinned = ["Home ·", "Saved", "Intro", "Welcome", "Setup 1", "Setup 2", "Setup 3", "Then and now"].contains(where: screen.hasPrefix)
         if issue.auditType == .contrast || issue.auditType == .textClipped, pinned, element.elementType == .staticText,
-           frame.minY >= 700 {
+           frame.minY >= 700 || frame.maxY >= 710 {
             return true
         }
 
@@ -180,6 +183,13 @@ enum KnownFalseAlarms {
         // 10. "BY WE HAVE SUN" under the buttons. It does grow with the text size (it is set relative to Caption 2;
         //     see the AX XXXL screenshots); the audit expects it to grow as fast as body text.
         if issue.auditType == .dynamicType, label.uppercased() == "BY WE HAVE SUN" {
+            return true
+        }
+
+        //     Welcome's two-line tagline ("The longest game on the App Store. / Played in real life."): reported as
+        //     clipped on the iPhone 17 at the default size, but it is laid out at its full height (fixedSize) and both
+        //     lines are whole in the audit's own screenshot. Bigger sizes wrap it onto more lines with the same result.
+        if issue.auditType == .textClipped, screen.hasPrefix("Welcome"), label.hasPrefix("The longest game on the App Store.") {
             return true
         }
 

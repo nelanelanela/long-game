@@ -922,3 +922,12 @@ The boards arrived after update 53 was built from the prompt alone, so it was ch
 - ✅ **Tests:** 809 unit tests pass (the craft tests now count all 36 choices, the exact match, the "Not on the list?" rule and a tapped choice winning). New UI checks: an exact match, and the reading order of both sheets.
 - ✅ **Audit (light, largest text, dark):** the new screens pass. Newly written down: the sheets' unnamed findings (iOS 26 draws a sheet at a fixed height slightly scaled, like the One craft sheet) and the craft list's unnamed contrast under its bottom fade, which now holds chips on every screen since nothing is filtered.
 - 🟡 **Still red, untouched by this work:** Welcome's tagline ("text clipped").
+
+## UI test check (26 November 2026)
+
+Full run on the iPhone 17 Simulator: 809 unit tests pass; every flow test passes after two fixes.
+
+- ✅ **Fixed, a real freeze:** after an icon change (Delete everything, Switch to a new game, or a test leaving a grown icon), iOS shows "You have changed the icon" and holds its icon queue until OK. The app read `alternateIconName` again meanwhile (the start icon is checked on becoming active and 0.8 s later), which waits on that queue on the main thread, so the app froze behind the alert. `AppIconManager` now reads and sets nothing while a change is in flight, and Home's quiet icon check waits too.
+- ✅ **Fixed, test set-up:** the sample Piano game grows with the calendar and passed 2,500 h this week, so the celebration covered every screen a test opened. `-demoData` now counts every milestone already passed as seen (as the heavy game does); the milestone screen starts its own.
+- ✅ **New false alarms, written down:** Today's last session time partly under Begin's fade on the iPhone 17 (697–714 pt); Welcome's tagline reported clipped while whole in the screenshot.
+- 🟡 **Still red, not yet measured:** Catch up · Welcome back (text clipped; the iOS 26 floating sheet drawn scaled, like the Finish sheet), Catch up · average and by week (grey lines on the peach wash as contrast, single lines as clipped; all whole in the screenshots), and unnamed "potentially inaccessible text" on Can we check in?, Bring the weather in?, Catch up · by week and the calendar. The Saved audit once failed to start ("Invalid target app", -902) and passed when run alone.
