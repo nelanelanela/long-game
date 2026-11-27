@@ -12,7 +12,7 @@ The "10,000 hours" idea is about sticking with something for a long time. Long G
 
 ## Features
 
-- **Gentle setup** in seven short steps: your craft, when you started, roughly how many hours a week each year (so you don't start from zero), a weekly pace for the next 12 months, iCloud, reminders and the weather.
+- **Gentle setup** in five short steps: your craft, when you started, roughly how many hours you played before today (so you don't start from zero), a weekly pace for the next 12 months, and iCloud. A small picture of your game builds up as you go. Nothing in setup asks for a permission: notifications are offered on your first session, the weather after a week.
 - **Home** in three tabs: Today (what's left of today's stretch), This week (your pace) and The long game (your total and when you'll reach 10,000 hours).
 - **Timer** with a sunrise that rises through the session, a Live Activity, a Control Centre control and an Action Button shortcut. Undo right after saving.
 - **Add past hours** for anything you didn't time, with a note and a photo.
