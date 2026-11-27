@@ -15,6 +15,18 @@ enum AppIconManager {
         }
     }
 
+    /// The iPhone waits for iOS's icon alert; the Mac has none, so a change is never in flight.
+    static let changing = false
+
+    /// No game (after Delete everything or Switch to a new game): the plain Dock icon, until a new craft is chosen.
+    static func showStartIcon(context: ModelContext) {
+        setDockIcon(.start)
+        if let settings = (try? context.fetch(FetchDescriptor<AppSettings>()))?.first, settings.appliedIconStage != .start {
+            settings.appliedIconStage = .start
+            try? context.save()
+        }
+    }
+
     static func setDockIcon(_ stage: IconStage) {
         // Stage 0 is the plain app icon from the asset catalog.
         guard stage != .start else { NSApp.applicationIconImage = nil; return }

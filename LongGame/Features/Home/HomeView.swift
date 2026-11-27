@@ -1629,7 +1629,12 @@ struct HomeView: View {
         // The stored stage counts only if it matches the icon really on screen (it can be stale, for example after
         // Delete everything recreated Settings over a grown icon).
         let stored = settings.appliedIconStage
+        #if os(iOS)
         let applied = UIApplication.shared.alternateIconName == stored?.alternateIconName ? stored : nil
+        #else
+        // The Mac draws its Dock icon itself, so the stored stage is the one on screen.
+        let applied = stored
+        #endif
         if let stage = IconPlan.quietStage(totalHours: total, growsWithYou: settings.iconGrows,
                                            applied: applied,
                                            celebrationPending: due || iconHeld || celebrating != nil) {
