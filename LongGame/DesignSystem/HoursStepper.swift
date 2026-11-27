@@ -202,7 +202,9 @@ struct HoursStepperRow: View {
     private var labels: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label).lgText(.rowStrong).monospacedDigit()
-            if let subLabel { Text(subLabel).lgText(.caption, color: LGColor.inkMuted) }
+            if let subLabel {
+                Text(subLabel).lgText(.caption, color: LGColor.inkMuted).fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -262,6 +264,8 @@ struct HoursBigStepper: View {
                         VStack(spacing: 2) {
                             Text(WeeklyTarget.number(value)).lgNumber(.yearNumber)
                             Text(unit).lgText(.row, color: LGColor.inkMuted)
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         .frame(maxWidth: .infinity, minHeight: 88)
                         .contentShape(Rectangle())

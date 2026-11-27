@@ -17,6 +17,7 @@ struct CatchUpSheet: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private enum Step { case ask, adding }
     @State private var step: Step = .ask
@@ -50,14 +51,29 @@ struct CatchUpSheet: View {
             : blockHours.reduce(0, +).asDouble
     }
 
+    /// At the accessibility text sizes every step opens full height and scrolls, so no word is cut and the
+    /// Add button can always be reached (as `FittedSheet` does for the ask sheets).
+    private var big: Bool { typeSize.isAccessibilitySize }
+
+    @ViewBuilder private var stepContent: some View {
+        switch step {
+        case .ask: ask
+        case .adding: gap.usesAverage ? AnyView(averageStep) : AnyView(weeksStep)
+        }
+    }
+
     var body: some View {
         Group {
-            switch step {
-            case .ask: ask
-            case .adding: gap.usesAverage ? AnyView(averageStep) : AnyView(weeksStep)
+            if big {
+                ScrollView { stepContent.frame(maxWidth: .infinity) }
+                    .scrollBounceBehavior(.basedOnSize)
+                    .presentationDetents([.large])
+            } else {
+                stepContent
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .presentationDetents([.height(560), .large], selection: $detent)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
             // The question sits on the plain screen colour; the two adding steps get the setup wash.
             if step == .ask { LGColor.background.ignoresSafeArea() }
@@ -66,7 +82,6 @@ struct CatchUpSheet: View {
                                startPoint: .top, endPoint: .bottom).ignoresSafeArea()
             }
         }
-        .presentationDetents([.height(560), .large], selection: $detent)
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(30)
         .onDisappear { finish(0) }
@@ -94,6 +109,8 @@ struct CatchUpSheet: View {
             VStack(spacing: 10) {
                 Text("Welcome back.")
                     .lgText(LGTextStyle(size: 28, weight: .bold, relativeTo: .title, tracking: -0.56))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 Text("The sun waited for you. Your \(DurationFormat.grouped(Int(total.rounded(.down)))) hours are all here.")
                     .lgText(.body, color: LGColor.inkMuted)
@@ -236,22 +253,28 @@ struct CatchUpSheet: View {
         .padding(.top, 12)
     }
 
+    /// Title on the left, value on the right; at the accessibility sizes the value goes under the title.
     private func summaryRow(_ title: String, _ value: String, strong: Bool = false) -> some View {
-        HStack {
-            Text(title).lgText(.row, color: LGColor.inkMuted)
-            Spacer()
-            Text(value).lgText(strong ? LGTextStyle.statFigure : .rowStrong)
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout())
+        return layout {
+            Text(title).lgText(.row, color: LGColor.inkMuted).fixedSize(horizontal: false, vertical: true)
+            if !big { Spacer() }
+            Text(value).lgText(strong ? LGTextStyle.statFigure : .rowStrong).fixedSize(horizontal: false, vertical: true)
         }
-        .frame(minHeight: 48)
+        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+        .padding(.vertical, big ? 8 : 0)
         .accessibilityElement(children: .combine)
     }
 
     private var addingRow: some View {
-        HStack(alignment: .firstTextBaseline) {
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                         : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+        return layout {
             Text("Adding").lgText(.row, color: LGColor.inkMuted)
-            Spacer()
+            if !big { Spacer() }
             Text(DurationFormat.hours(totalHours)).lgText(LGTextStyle(size: 28, weight: .bold, relativeTo: .title2, tracking: -0.56)).monospacedDigit()
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 

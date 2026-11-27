@@ -8,8 +8,23 @@ enum KnownFalseAlarms {
         //    On iOS 26 a sheet at a height detent floats as an inset card drawn at about 0.87 (as the One craft sheet in
         //    9 below), and the audit then reports clipped text and contrast without naming any element. Their
         //    screenshots show every word whole; at the accessibility sizes they open full height and pass.
-        if issue.element == nil, ["Can we check in?", "Bring the weather in?"].contains(screen),
+        //    Catch up's Welcome back (a 560 pt detent) floats the same way; since 27 November 2026 it too opens full
+        //    height and scrolls at the accessibility sizes, where the audit passes.
+        if issue.element == nil, ["Can we check in?", "Bring the weather in?", "Catch up · Welcome back"].contains(screen),
            [.textClipped, .contrast].contains(issue.auditType) {
+            return true
+        }
+        //    The same floating sheets over Home (and Catch up's Welcome back): Home's title and tabs show round the
+        //    card and VoiceOver rightly skips them while the sheet is open, so the audit reports "potentially
+        //    inaccessible text" without naming an element (measured 27 November 2026 on the iPhone 17).
+        if issue.element == nil, issue.auditType == .elementDetection,
+           ["Can we check in?", "Bring the weather in?", "Catch up · Welcome back"].contains(screen) {
+            return true
+        }
+        //    Catch up's grey lines ("Your last session was on …", "Since 17 October. On average …", "A rough guess is
+        //    fine …", "Adding"): #5E6782 at full strength on the peach wash. Measured in the audit's own screenshots
+        //    at 5.1–5.2:1 (the token pair is 5.0:1 at the wash's strongest), above the 4.5:1 the audit asks for.
+        if issue.auditType == .contrast, screen.hasPrefix("Catch up"), issue.element?.elementType == .staticText {
             return true
         }
         //    What's your game? (update 54): the list is never filtered any more, so every chip from the last rows sits
